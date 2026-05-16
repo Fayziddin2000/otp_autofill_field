@@ -3,7 +3,7 @@ description: >-
   Self-contained Flutter OTP field: PIN UI with automatic Android SMS
   Retriever and iOS one-time-code keyboard autofill, plus a resend timer.
   No external OTP/PIN dependency.
-version: 1.1.1
+version: 1.1.2
 homepage: https://github.com/Fayziddin2000/otp_autofill_field
 repository: https://github.com/Fayziddin2000/otp_autofill_field
 issue_tracker: https://github.com/Fayziddin2000/otp_autofill_field/issues
@@ -36,9 +36,10 @@ flutter:
       android:
         package: com.fayziddin.otp_autofill_field
         pluginClass: AutoOtpPlugin
-      # iOS uses the system one-time-code keyboard autofill (no-op plugin).
+      # iOS needs no native code: OTP autofill is pure Flutter
+      # (AutofillHints.oneTimeCode). No plugin class → no podspec/SwiftPM.
       ios:
-        pluginClass: AutoOtpPlugin
+        pluginClass: none
       # Desktop needs no platform code — the field is pure Flutter and the
       # SMS-retrieval calls are guarded (no-ops off Android).
       macos:

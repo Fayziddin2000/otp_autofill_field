@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2
+
+* iOS no longer ships a (no-op) native plugin — `ios: pluginClass: none`.
+  OTP autofill on iOS is pure Flutter (`AutofillHints.oneTimeCode`), so no
+  podspec/Swift code is needed. This removes the Swift Package Manager
+  partial-score note; behavior is unchanged.
+
 ## 1.1.1
 
 * Fix: package now correctly declares support for all 6 platforms —
