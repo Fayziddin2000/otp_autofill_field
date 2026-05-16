@@ -4,9 +4,9 @@ description: >-
   Android SMS Retriever code reading and iOS one-time-code keyboard autofill.
   No third-party OTP/pin dependencies.
 version: 1.0.0
-homepage: https://github.com/fayziddin2000/otp_autofill_field
-repository: https://github.com/fayziddin2000/otp_autofill_field
-issue_tracker: https://github.com/fayziddin2000/otp_autofill_field/issues
+homepage: https://github.com/Fayziddin2000/otp_autofill_field
+repository: https://github.com/Fayziddin2000/otp_autofill_field
+issue_tracker: https://github.com/Fayziddin2000/otp_autofill_field/issues
 topics:
   - otp
   - sms

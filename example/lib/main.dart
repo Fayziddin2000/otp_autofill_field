@@ -72,6 +72,7 @@ class _OtpPageState extends State<OtpPage> {
               const SizedBox(height: 12),
               // 1-minute resend cooldown (default duration).
               OtpResendTimer(
+
                 onResend: () async {
                   debugPrint('Resending OTP…');
                   setState(() => _status = '🔄 New code requested');

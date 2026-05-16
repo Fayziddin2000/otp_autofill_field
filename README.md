@@ -132,4 +132,4 @@ SMS, so this keyboard suggestion is the supported "automatic" path on iOS.
 
 ## License
 
-MIT © fayziddin2000
+MIT © Fayziddin2000
