@@ -17,6 +17,24 @@ their long-standing bugs:
 | SMS + last keystroke both fire `onCompleted` | De-duplicated: fires exactly once |
 | iOS often wired so the retriever is armed pointlessly | iOS uses native `oneTimeCode` keyboard autofill (the only path Apple allows) |
 
+## Screenshots
+
+> Rendered from the widget itself (golden tests) — reproducible, not staged.
+> The field is custom-drawn so it looks identical on both platforms; the
+> platform difference is only the OS autofill mechanism.
+
+**Android** (SMS Retriever)
+
+| Default | Auto-filled | Custom `cellBuilder` |
+|---|---|---|
+| <img src="screenshots/android/01_default.png" width="220"> | <img src="screenshots/android/02_autofilled.png" width="220"> | <img src="screenshots/android/03_custom.png" width="220"> |
+
+**iOS** (one-time-code keyboard autofill)
+
+| Default | Filled | Error state |
+|---|---|---|
+| <img src="screenshots/ios/01_default.png" width="220"> | <img src="screenshots/ios/02_filled.png" width="220"> | <img src="screenshots/ios/03_error.png" width="220"> |
+
 ## Install
 
 ```yaml
