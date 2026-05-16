@@ -1,8 +1,8 @@
 name: otp_autofill_field
 description: >-
-  Self-contained Flutter OTP field: a clean PIN UI with automatic Android
-  SMS Retriever and iOS one-time-code keyboard autofill, plus a built-in
-  resend timer. No pin_code_fields/sms_autofill dependency.
+  Self-contained Flutter OTP field: PIN UI with automatic Android SMS
+  Retriever and iOS one-time-code keyboard autofill, plus a resend timer.
+  No external OTP/PIN dependency.
 version: 1.0.0
 homepage: https://github.com/Fayziddin2000/otp_autofill_field
 repository: https://github.com/Fayziddin2000/otp_autofill_field
