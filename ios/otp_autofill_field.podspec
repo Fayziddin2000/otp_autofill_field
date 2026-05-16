@@ -10,7 +10,7 @@ permit apps to read SMS programmatically.
                        DESC
   s.homepage         = 'https://github.com/Fayziddin2000/otp_autofill_field'
   s.license          = { :type => 'MIT', :file => '../LICENSE' }
-  s.author           = { 'Fayziddin2000' => 'ruslanmedia.uz@gmail.com' }
+  s.author           = { 'Fayziddin2000' => 'fayzboriyev@gmail.com' }
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*'
   s.dependency 'Flutter'
