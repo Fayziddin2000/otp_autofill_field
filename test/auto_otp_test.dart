@@ -204,6 +204,27 @@ void main() {
     controller.dispose();
   });
 
+  testWidgets('does not overflow in a very narrow box', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 120, // far too narrow for 6 default cells
+              child: AutoOtpField(
+                length: 6,
+                autoStart: false,
+                autoFocus: false,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    // Would be a RenderFlex overflow without the FittedBox.
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('external controller is not disposed by the field',
       (tester) async {
     final controller = AutoOtpController();

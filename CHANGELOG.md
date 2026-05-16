@@ -27,6 +27,12 @@ Rebuilt as a **self-contained plugin** — no `pin_code_fields` or
   animation (`cellAnimation`: none/scale/fade/slide + duration/curve), and
   `haptic` feedback (none/light/medium/heavy/selection).
 
+Robustness:
+
+* Cells never overflow — wrapped in `FittedBox(scaleDown)`, so a narrow
+  screen, long code, big cells or wide separators shrink to fit instead of
+  throwing a `RenderFlex overflowed` error.
+
 Refill / re-verify correctness:
 
 * SMS Retriever treated as one-shot (it is): torn down on delivery so a

@@ -221,10 +221,16 @@ class _OtpPinFieldState extends State<OtpPinField> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Row(
-              mainAxisAlignment: widget.mainAxisAlignment,
-              mainAxisSize: MainAxisSize.min,
-              children: children,
+            // FittedBox guarantees the row never overflows: it shrinks to
+            // fit a narrow screen / long code / big cells, and leaves the
+            // layout untouched when it already fits.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: widget.mainAxisAlignment,
+                mainAxisSize: MainAxisSize.min,
+                children: children,
+              ),
             ),
             // The real input. Transparent and on top so it captures the
             // keyboard, paste menu and OS autofill, while the cells above
