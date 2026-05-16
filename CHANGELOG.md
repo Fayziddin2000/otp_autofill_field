@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0
+
+* `OtpResendTimer` + `OtpResendController` — resend cooldown (default 1 min),
+  theme-adaptive, customizable via `builder` / `resendBuilder`.
+* Full field customization: `cellBuilder` (`OtpCellState`),
+  `separatorBuilder`, cursor options, digit entry animation
+  (`OtpCellAnimation`) and `haptic` feedback (`OtpHaptic`).
+* Graceful degradation: every native call is guarded, so the field stays
+  fully usable (manual entry, paste, completion, resend, error) when the
+  SMS Retriever is unavailable — web, desktop, missing Play Services, etc.
+* Cells never overflow (wrapped in `FittedBox.scaleDown`).
+* Completion is detected centrally so `onCompleted` fires for typed *and*
+  auto-filled codes; `onAutoFill` fires before `onCompleted`.
+* Re-arms automatically on clear so a resent OTP autofills.
+* Verified `flutter build web` succeeds; example gains web support.
+
 ## 1.0.0
 
 Rebuilt as a **self-contained plugin** — no `pin_code_fields` or
