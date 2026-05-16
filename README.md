@@ -17,6 +17,23 @@ their long-standing bugs:
 | SMS + last keystroke both fire `onCompleted` | De-duplicated: fires exactly once |
 | iOS often wired so the retriever is armed pointlessly | iOS uses native `oneTimeCode` keyboard autofill (the only path Apple allows) |
 
+## Platform support
+
+The PIN field is pure Flutter and runs **everywhere**. Only the *automatic*
+SMS read is platform-specific — and where it isn't available the field
+degrades gracefully (no errors): it stays fully usable for manual entry,
+paste, `onCompleted`, the resend timer, and error/shake.
+
+| Platform | PIN field | Auto SMS read | Keyboard autofill |
+|---|:---:|:---:|:---:|
+| **Android** | ✅ | ✅ SMS Retriever (no permission) | ✅ |
+| **iOS** | ✅ | ❌ Apple forbids reading SMS | ✅ `oneTimeCode` |
+| **Web** | ✅ | ❌ | ✅ browser OTP autofill (Chrome/Safari) |
+| **macOS / Windows / Linux** | ✅ | ❌ | ⚠️ if the OS provides it |
+
+`AutoOtp.isSmsRetrievalSupported` is `true` only on Android;
+`AutoOtp.getAppSignature()` returns `null` elsewhere.
+
 ## Screenshots
 
 > Rendered from the widget itself (golden tests) — reproducible, not staged.
