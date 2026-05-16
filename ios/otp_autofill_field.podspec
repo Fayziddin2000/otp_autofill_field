@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'otp_autofill_field'
-  s.version          = '1.1.0'
+  s.version          = '1.1.1'
   s.summary          = 'Self-contained OTP field with SMS/keyboard autofill.'
   s.description      = <<-DESC
 On iOS the OTP code is delivered by the system keyboard's one-time-code

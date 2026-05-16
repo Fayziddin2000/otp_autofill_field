@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+* Fix: package now correctly declares support for all 6 platforms —
+  Android, iOS, web, macOS, Windows, Linux (previously only Android/iOS,
+  which under-reported real support). Only Android has native code (SMS
+  Retriever); everywhere else the field is pure Flutter with no native
+  dependency.
+
 ## 1.1.0
 
 * `OtpResendTimer` + `OtpResendController` — resend cooldown (default 1 min),

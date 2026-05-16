@@ -3,7 +3,7 @@ description: >-
   Self-contained Flutter OTP field: PIN UI with automatic Android SMS
   Retriever and iOS one-time-code keyboard autofill, plus a resend timer.
   No external OTP/PIN dependency.
-version: 1.1.0
+version: 1.1.1
 homepage: https://github.com/Fayziddin2000/otp_autofill_field
 repository: https://github.com/Fayziddin2000/otp_autofill_field
 issue_tracker: https://github.com/Fayziddin2000/otp_autofill_field/issues
@@ -21,6 +21,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
@@ -30,16 +32,23 @@ dev_dependencies:
 flutter:
   plugin:
     platforms:
-      # Only Android needs native code (the SMS Retriever bridge); iOS has a
-      # no-op plugin (it uses the system one-time-code keyboard autofill).
-      # On web / macOS / Windows / Linux the widget is pure Flutter and works
-      # with no native code — SMS-retrieval calls are guarded and become
-      # no-ops off Android, so it degrades gracefully there. Those platforms
-      # are intentionally not listed: a plugin platform entry requires an
-      # implementation, and declaring web needs a `fileName`. The package is
-      # still fully usable on them as a normal widget.
+      # Android carries the native SMS Retriever bridge.
       android:
         package: com.fayziddin.otp_autofill_field
         pluginClass: AutoOtpPlugin
+      # iOS uses the system one-time-code keyboard autofill (no-op plugin).
       ios:
         pluginClass: AutoOtpPlugin
+      # Desktop needs no platform code — the field is pure Flutter and the
+      # SMS-retrieval calls are guarded (no-ops off Android).
+      macos:
+        pluginClass: none
+      windows:
+        pluginClass: none
+      linux:
+        pluginClass: none
+      # Web likewise needs no code; a registration stub is required because
+      # web plugin entries must declare a fileName.
+      web:
+        pluginClass: OtpAutofillFieldWeb
+        fileName: src/otp_autofill_field_web.dart
