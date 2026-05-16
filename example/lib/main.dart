@@ -1,5 +1,5 @@
-import 'package:otp_autofill_field/otp_autofill_field.dart';
 import 'package:flutter/material.dart';
+import 'package:otp_autofill_field/otp_autofill_field.dart';
 
 void main() => runApp(const ExampleApp());
 
@@ -9,7 +9,7 @@ class ExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'auto_otp example',
+      title: 'otp_autofill_field demo',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
@@ -27,67 +27,107 @@ class OtpPage extends StatefulWidget {
 }
 
 class _OtpPageState extends State<OtpPage> {
-  final _controller = AutoOtpController();
-  String _status = 'Waiting for the code…';
+  // 1) Controller — lets us read/clear the code and flag errors from
+  //    outside the widget. We created it, so we dispose it.
+  final _otp = AutoOtpController();
+
+  // The "correct" code in this demo. A real app verifies on the server.
+  static const _expected = '123456';
+  String _status = 'Waiting for the 6-digit code…';
 
   @override
   void dispose() {
-    _controller.dispose();
+    _otp.dispose();
     super.dispose();
   }
 
+  // 2) Fired once when 6 digits are present (typed OR auto-filled).
   void _verify(String code) {
-    // Diagnostic: prove onCompleted fires for BOTH manual entry and autofill.
-    // (Don't hardcode a "correct" code — a real OTP is never 123456, so a
-    // hardcoded check makes autofill look broken when it actually worked.)
-    debugPrint('onCompleted fired with: $code');
-    setState(() => _status = '✅ onCompleted: $code');
+    if (code == _expected) {
+      setState(() => _status = '✅ Verified: $code');
+    } else {
+      // Wrong → shake + clear. Because reArmOnClear is true (default), the
+      // SMS retriever re-arms automatically, so a *resent* OTP autofills.
+      _otp.triggerError();
+      _otp.clearCode();
+      setState(() => _status = '❌ Wrong code — try again');
+    }
+  }
+
+  Future<void> _resend() async {
+    // Call your backend to send a new OTP here.
+    setState(() => _status = '🔄 New code requested');
+  }
+
+  Future<void> _showSignature() async {
+    final sig = await AutoOtp.getAppSignature(); // null off Android
+    if (!mounted) return;
+    setState(() => _status = 'App signature: ${sig ?? "n/a (not Android)"}');
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('auto_otp')),
+      appBar: AppBar(title: const Text('otp_autofill_field')),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Text('Enter the 6-digit code',
                   style: TextStyle(fontSize: 18)),
               const SizedBox(height: 24),
+
+              // 3) The field. Auto-fills from Android SMS / iOS keyboard.
               AutoOtpField(
                 length: 6,
-                controller: _controller,
-                onChanged: (code) => debugPrint('onChanged: "$code"'),
+                controller: _otp,
+                haptic: OtpHaptic.selection, // tap feedback per digit
+                theme: const AutoOtpTheme(
+                  shape: AutoOtpShape.box,
+                  borderRadius: 12,
+                  focusedBorderColor: Colors.indigo,
+                  cellAnimation: OtpCellAnimation.scale,
+                ),
+                // Group as 3 — 3 with a wider gap in the middle.
+                separatorBuilder: (_, i) => SizedBox(width: i == 3 ? 18 : 6),
+                onChanged: (code) => debugPrint('onChanged: $code'),
+                onAutoFill: (code) => debugPrint('onAutoFill: $code'),
                 onCompleted: _verify,
-                // Log only — don't overwrite _status, or it would mask
-                // onCompleted's result (onCompleted is the source of truth).
-                onAutoFill: (code) => debugPrint('onAutoFill: "$code"'),
                 onTimeout: () =>
                     setState(() => _status = '⌛ SMS wait timed out'),
               ),
-              const SizedBox(height: 12),
-              // 1-minute resend cooldown (default duration).
-              OtpResendTimer(
 
-                onResend: () async {
-                  debugPrint('Resending OTP…');
-                  setState(() => _status = '🔄 New code requested');
-                },
+              const SizedBox(height: 16),
+
+              // 4) Resend cooldown — 1 minute by default, then a button.
+              OtpResendTimer(
+                duration: const Duration(minutes: 1),
+                onResend: _resend, // timer auto-restarts afterwards
               ),
-              const SizedBox(height: 12),
-              Text(_status),
+
+              const SizedBox(height: 20),
+              Text(_status, textAlign: TextAlign.center),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: () async {
-                  final sig = await AutoOtp.getAppSignature();
-                  if (!context.mounted) return;
-                  setState(() => _status = 'App signature: ${sig ?? "n/a"}');
-                },
-                child: const Text('Show app signature'),
+
+              Wrap(
+                spacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  OutlinedButton(
+                    onPressed: () => _otp.clearCode(),
+                    child: const Text('Clear'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => _otp.triggerError(),
+                    child: const Text('Show error'),
+                  ),
+                  FilledButton(
+                    onPressed: _showSignature,
+                    child: const Text('App signature'),
+                  ),
+                ],
               ),
             ],
           ),
