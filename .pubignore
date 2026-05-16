@@ -1,0 +1,23 @@
+# Build artifacts and tooling — never ship these to pub.dev.
+.dart_tool/
+.idea/
+*.iml
+.metadata
+pubspec.lock
+
+example/build/
+example/.dart_tool/
+example/.gradle/
+example/android/.gradle/
+example/android/build/
+example/android/app/build/
+example/android/.kotlin/
+example/android/local.properties
+example/ios/Pods/
+example/ios/.symlinks/
+example/ios/Flutter/Flutter.framework/
+example/ios/Flutter/Flutter.podspec
+example/ios/build/
+example/build/
+example/.flutter-plugins
+example/.flutter-plugins-dependencies
