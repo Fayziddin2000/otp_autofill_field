@@ -1,17 +1,19 @@
 # Changelog
 
-## 1.1.3
+## 1.2.0
 
-* **Fix broken consumer builds.** `pluginClass: none` is not a valid Flutter
-  "no native code" marker — Flutter treats it as a class name and generates
+* **Fix broken consumer builds + full platform support.**
+  `pluginClass: none` is not a valid Flutter "no native code" marker —
+  Flutter treats it as a class name and generates
   `[none registerWithRegistrar:]`, failing iOS/desktop builds with
   "No podspec found" / "Module not found".
-  * iOS now ships a real but empty `OtpAutofillFieldPlugin` (Swift no-op) +
-    its podspec. iOS autofill remains pure Flutter
-    (`AutofillHints.oneTimeCode`).
-  * macOS / Windows / Linux plugin entries removed (they needed no native
-    code and `none` only broke them). The pure-Flutter widget still works
-    on those platforms — they just aren't declared as plugin platforms.
+* Every non-Android platform now ships a **real but empty no-op plugin**, so
+  all 6 platforms are declared *and* build correctly:
+  * iOS / macOS — empty Swift `OtpAutofillFieldPlugin` + podspec.
+  * Windows / Linux — empty C/C++ registrant + CMake.
+  * Web — `OtpAutofillFieldWeb` registration stub.
+* Only Android has real native code (SMS Retriever). OTP autofill elsewhere
+  is pure Flutter (`AutofillHints.oneTimeCode`); behavior unchanged.
 
 ## 1.1.2
 

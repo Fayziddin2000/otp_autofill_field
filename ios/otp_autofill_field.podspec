@@ -8,7 +8,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'otp_autofill_field'
-  s.version          = '1.1.3'
+  s.version          = '1.2.0'
   s.summary          = 'Self-contained OTP input (no-op native iOS plugin).'
   s.description      = <<-DESC
 iOS autofill is pure Flutter (AutofillHints.oneTimeCode); the native class

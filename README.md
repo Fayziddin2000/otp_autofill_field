@@ -34,10 +34,9 @@ paste, `onCompleted`, the resend timer, and error/shake.
 `AutoOtp.isSmsRetrievalSupported` is `true` only on Android;
 `AutoOtp.getAppSignature()` returns `null` elsewhere.
 
-> Android, iOS and Web are declared plugin platforms. On
-> **macOS / Windows / Linux** the package is a plain Flutter widget — it
-> works there with no plugin declaration (declaring them would require
-> needless native stubs).
+> All 6 platforms are declared and build correctly. Only Android has real
+> native code (SMS Retriever); every other platform ships an empty no-op
+> plugin (`pluginClass: none` is invalid in Flutter and breaks builds).
 
 ## Screenshots
 
