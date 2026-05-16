@@ -207,9 +207,7 @@ class _AutoOtpFieldState extends State<AutoOtpField>
         builder: (context, _) {
           // Damped horizontal oscillation.
           final dx = _shake.isAnimating
-              ? math.sin(_shake.value * math.pi * 4) *
-                  12 *
-                  (1 - _shake.value)
+              ? math.sin(_shake.value * math.pi * 4) * 12 * (1 - _shake.value)
               : 0.0;
           return Transform.translate(
             offset: Offset(dx, 0),

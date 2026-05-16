@@ -6,7 +6,7 @@ import 'package:golden_toolkit/golden_toolkit.dart';
 /// Renders the widget to `screenshots/otp_field.png` for the README.
 /// Regenerate with: `flutter test --update-goldens test/golden_test.dart`
 void main() {
-  testWidgets('README screenshot', (tester) async {
+  testWidgets('README screenshot', tags: 'golden', (tester) async {
     await loadAppFonts(); // real fonts so text isn't placeholder boxes
     await tester.binding.setSurfaceSize(const Size(420, 540));
     addTearDown(() => tester.binding.setSurfaceSize(null));

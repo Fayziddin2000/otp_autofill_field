@@ -79,8 +79,7 @@ class _OtpPinFieldState extends State<OtpPinField> {
     if (!widget.focusNode.hasFocus) widget.focusNode.requestFocus();
     // Keep the (invisible) selection at the end so typing always appends.
     final text = widget.controller.text;
-    widget.controller.selection =
-        TextSelection.collapsed(offset: text.length);
+    widget.controller.selection = TextSelection.collapsed(offset: text.length);
   }
 
   @override

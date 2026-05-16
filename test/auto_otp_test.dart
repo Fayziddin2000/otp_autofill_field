@@ -41,8 +41,7 @@ void main() {
     });
   });
 
-  testWidgets('renders and reports completion once, de-duped',
-      (tester) async {
+  testWidgets('renders and reports completion once, de-duped', (tester) async {
     final controller = AutoOtpController();
     final completed = <String>[];
 
@@ -119,8 +118,7 @@ void main() {
       c.dispose();
     });
 
-    testWidgets('shows countdown then a working resend action',
-        (tester) async {
+    testWidgets('shows countdown then a working resend action', (tester) async {
       var resends = 0;
       await tester.pumpWidget(
         MaterialApp(
