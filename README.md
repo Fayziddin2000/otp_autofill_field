@@ -54,6 +54,72 @@ AutoOtpField(
 // You created `controller`, so you dispose it. The field never will.
 ```
 
+## Customization
+
+Three levels, from quick to total control:
+
+**1. Theme** (shape, size, colors, cursor, animation, haptics):
+
+```dart
+AutoOtpField(
+  haptic: OtpHaptic.medium,            // none|light|medium|heavy|selection
+  theme: AutoOtpTheme(
+    shape: AutoOtpShape.circle,        // box|underline|circle
+    cellWidth: 52, cellHeight: 52, spacing: 12, borderRadius: 26,
+    focusedBorderColor: Colors.indigo,
+    showCursor: true,
+    cursorColor: Colors.indigo, cursorWidth: 2, cursorHeight: 26,
+    cellAnimation: OtpCellAnimation.slide, // none|scale|fade|slide
+    animationDuration: Duration(milliseconds: 180),
+    animationCurve: Curves.easeOutBack,
+  ),
+);
+```
+
+**2. Separator** between cells (e.g. `1 2 3 - 4 5 6`):
+
+```dart
+AutoOtpField(
+  separatorBuilder: (context, i) => i == 3
+      ? const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
+          child: Text('—'))
+      : const SizedBox(width: 8),
+);
+```
+
+**3. `cellBuilder`** — draw each cell entirely yourself:
+
+```dart
+AutoOtpField(
+  cellBuilder: (context, s) => AnimatedContainer(
+    duration: const Duration(milliseconds: 150),
+    width: 46, height: 56,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      gradient: s.isFilled
+          ? const LinearGradient(colors: [Colors.indigo, Colors.purple])
+          : null,
+      border: Border.all(
+        color: s.hasError
+            ? Colors.red
+            : s.isActive
+                ? Colors.indigo
+                : Colors.grey,
+      ),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(s.character,
+        style: TextStyle(
+          fontSize: 22,
+          color: s.isFilled ? Colors.white : Colors.black,
+        )),
+  ),
+);
+```
+
+`OtpCellState` gives you `index`, `character`, `isActive`, `isFilled`,
+`hasError`, and the theme-resolved colors.
+
 ## Resend cooldown
 
 A theme-adaptive, fully customizable 1-minute (default) resend countdown:
@@ -118,11 +184,13 @@ SMS, so this keyboard suggestion is the supported "automatic" path on iOS.
 - `AutoOtpField` — the widget: `length`, `controller`, `onCompleted`,
   `onAutoFill`, `onTimeout`, `autoStart`, `autoStopOnCompleted`,
   `reArmOnClear`, `listenTimeout`, `smsCodeRegExp`, `theme`, `obscureText`,
-  `obscuringCharacter`, `mainAxisAlignment`, `enabled`.
+  `obscuringCharacter`, `mainAxisAlignment`, `enabled`, `haptic`,
+  `cellBuilder`, `separatorBuilder`.
+- `AutoOtpTheme` — shape, sizes, colors, cursor, `cellAnimation`,
+  `animationDuration/Curve`. `OtpCellState` / `OtpCellBuilder` /
+  `OtpSeparatorBuilder` / `OtpHaptic` / `OtpCellAnimation` for full custom UI.
 - `AutoOtpController` — `code`, `setCode(value, maxLength:)`, `clearCode()`,
   `triggerError()`, `clearError()`, `requestFocus()`, `hasError`.
-- `AutoOtpTheme` / `AutoOtpShape` — `box` / `underline` / `circle`, sizes,
-  colors; any unset color resolves from the ambient `ThemeData`.
 - `OtpResendTimer` / `OtpResendController` — resend cooldown (default 1 min),
   theme-adaptive, customizable via `builder` / `resendBuilder`.
 - `OtpPinField` — the standalone PIN cells, if you want them without SMS.

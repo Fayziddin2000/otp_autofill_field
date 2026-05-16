@@ -5,12 +5,16 @@ import 'auto_otp_theme.dart';
 
 /// A dependency-free PIN/OTP cell widget.
 ///
-/// Deliberately built around **one hidden input** behind rendered cells,
-/// not one [TextField] per cell. The per-cell design (used by many older
-/// pin packages) is the source of their well-known bugs: broken paste,
-/// soft-keyboard backspace skipping cells, and OS autofill filling only the
-/// first cell. A single field gets paste, backspace and
-/// `AutofillHints.oneTimeCode` autofill correct for free.
+/// Built around **one hidden input** behind rendered cells, not one
+/// [TextField] per cell. The per-cell design (used by older pin packages) is
+/// the source of their well-known bugs: broken paste, soft-keyboard
+/// backspace skipping cells, and OS autofill filling only the first cell. A
+/// single field gets paste, backspace and `oneTimeCode` autofill right.
+///
+/// Customization, in order of power:
+/// * tweak [theme] (shape, sizes, colors, cursor, animation),
+/// * insert a [separatorBuilder] between cells,
+/// * replace a cell entirely with [cellBuilder] — then you draw everything.
 class OtpPinField extends StatefulWidget {
   const OtpPinField({
     super.key,
@@ -24,6 +28,9 @@ class OtpPinField extends StatefulWidget {
     this.enabled = true,
     this.autoFocus = false,
     this.mainAxisAlignment = MainAxisAlignment.center,
+    this.haptic = OtpHaptic.light,
+    this.cellBuilder,
+    this.separatorBuilder,
     this.onChanged,
     this.onCompleted,
   });
@@ -38,6 +45,17 @@ class OtpPinField extends StatefulWidget {
   final bool enabled;
   final bool autoFocus;
   final MainAxisAlignment mainAxisAlignment;
+
+  /// Haptic feedback when a digit is entered. [OtpHaptic.none] disables it.
+  final OtpHaptic haptic;
+
+  /// Draw a cell yourself. When set, [theme] visuals are ignored for the
+  /// cell body (you still get the resolved theme via [OtpCellState.theme]).
+  final OtpCellBuilder? cellBuilder;
+
+  /// Widget shown before each cell except the first (e.g. a dash or gap).
+  final OtpSeparatorBuilder? separatorBuilder;
+
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onCompleted;
 
@@ -46,9 +64,12 @@ class OtpPinField extends StatefulWidget {
 }
 
 class _OtpPinFieldState extends State<OtpPinField> {
+  int _prevLength = 0;
+
   @override
   void initState() {
     super.initState();
+    _prevLength = widget.controller.text.length;
     widget.controller.addListener(_onChanged);
     widget.focusNode.addListener(_onFocusChanged);
   }
@@ -62,8 +83,25 @@ class _OtpPinFieldState extends State<OtpPinField> {
 
   void _onFocusChanged() => setState(() {});
 
+  void _fireHaptic() {
+    switch (widget.haptic) {
+      case OtpHaptic.none:
+        break;
+      case OtpHaptic.light:
+        HapticFeedback.lightImpact();
+      case OtpHaptic.medium:
+        HapticFeedback.mediumImpact();
+      case OtpHaptic.heavy:
+        HapticFeedback.heavyImpact();
+      case OtpHaptic.selection:
+        HapticFeedback.selectionClick();
+    }
+  }
+
   void _onChanged() {
     final value = widget.controller.text;
+    if (value.length > _prevLength) _fireHaptic();
+    _prevLength = value.length;
     setState(() {});
     widget.onChanged?.call(value);
     // No dedupe here on purpose: the owner (AutoOtpField) is the single
@@ -82,35 +120,97 @@ class _OtpPinFieldState extends State<OtpPinField> {
     widget.controller.selection = TextSelection.collapsed(offset: text.length);
   }
 
+  Widget _animate(Widget child) {
+    final t = widget.theme.base;
+    if (t.cellAnimation == OtpCellAnimation.none) return child;
+    return AnimatedSwitcher(
+      duration: t.animationDuration,
+      switchInCurve: t.animationCurve,
+      transitionBuilder: (c, anim) {
+        switch (t.cellAnimation) {
+          case OtpCellAnimation.scale:
+            return ScaleTransition(scale: anim, child: c);
+          case OtpCellAnimation.fade:
+            return FadeTransition(opacity: anim, child: c);
+          case OtpCellAnimation.slide:
+            return FadeTransition(
+              opacity: anim,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.35),
+                  end: Offset.zero,
+                ).animate(anim),
+                child: c,
+              ),
+            );
+          case OtpCellAnimation.none:
+            return c;
+        }
+      },
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = widget.theme;
     final text = widget.controller.text;
     final focused = widget.focusNode.hasFocus;
 
-    final cells = List<Widget>.generate(widget.length, (i) {
+    final children = <Widget>[];
+    for (var i = 0; i < widget.length; i++) {
+      if (i > 0 && widget.separatorBuilder != null) {
+        children.add(widget.separatorBuilder!(context, i));
+      }
+
       final filled = i < text.length;
-      final isActive = focused && i == text.length.clamp(0, widget.length - 1);
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: t.base.spacing / 2),
-        child: _Cell(
-          theme: t,
-          width: t.base.cellWidth,
-          height: t.base.cellHeight,
-          isActive: isActive && widget.enabled,
-          isFilled: filled,
-          hasError: widget.hasError,
+      final isActive = focused &&
+          widget.enabled &&
+          i == text.length.clamp(0, widget.length - 1);
+      final char = filled
+          ? (widget.obscureText ? widget.obscuringCharacter : text[i])
+          : '';
+
+      final state = OtpCellState(
+        index: i,
+        character: char,
+        isActive: isActive,
+        isFilled: filled,
+        hasError: widget.hasError,
+        theme: t,
+      );
+
+      Widget cell;
+      if (widget.cellBuilder != null) {
+        cell = widget.cellBuilder!(context, state);
+      } else {
+        cell = _Cell(
+          state: state,
           child: filled
-              ? Text(
-                  widget.obscureText ? widget.obscuringCharacter : text[i],
-                  style: t.textStyle.copyWith(
-                    color: widget.hasError ? t.error : t.textStyle.color,
+              ? _animate(
+                  Text(
+                    char,
+                    key: ValueKey('c$i-$char'),
+                    style: t.textStyle.copyWith(
+                      color: widget.hasError ? t.error : t.textStyle.color,
+                    ),
                   ),
                 )
-              : (isActive ? _BlinkingCursor(color: t.focusedBorder) : null),
-        ),
-      );
-    });
+              : (isActive && t.base.showCursor
+                  ? _BlinkingCursor(
+                      color: t.cursor,
+                      width: t.base.cursorWidth,
+                      height: t.base.cursorHeight,
+                    )
+                  : null),
+        );
+        cell = Padding(
+          padding: EdgeInsets.symmetric(horizontal: t.base.spacing / 2),
+          child: cell,
+        );
+      }
+      children.add(cell);
+    }
 
     return Semantics(
       label: 'One-time code, ${widget.length} digits',
@@ -124,7 +224,7 @@ class _OtpPinFieldState extends State<OtpPinField> {
             Row(
               mainAxisAlignment: widget.mainAxisAlignment,
               mainAxisSize: MainAxisSize.min,
-              children: cells,
+              children: children,
             ),
             // The real input. Transparent and on top so it captures the
             // keyboard, paste menu and OS autofill, while the cells above
@@ -141,8 +241,6 @@ class _OtpPinFieldState extends State<OtpPinField> {
                   textInputAction: TextInputAction.done,
                   enableInteractiveSelection: false,
                   showCursor: false,
-                  // iOS QuickType + Android autofill deliver the SMS code
-                  // straight into this field.
                   autofillHints: const [AutofillHints.oneTimeCode],
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
@@ -164,53 +262,41 @@ class _OtpPinFieldState extends State<OtpPinField> {
 }
 
 class _Cell extends StatelessWidget {
-  const _Cell({
-    required this.theme,
-    required this.width,
-    required this.height,
-    required this.isActive,
-    required this.isFilled,
-    required this.hasError,
-    this.child,
-  });
+  const _Cell({required this.state, this.child});
 
-  final ResolvedAutoOtpTheme theme;
-  final double width;
-  final double height;
-  final bool isActive;
-  final bool isFilled;
-  final bool hasError;
+  final OtpCellState state;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = hasError
-        ? theme.error
-        : isActive
-            ? theme.focusedBorder
-            : isFilled
-                ? theme.filledBorder
-                : theme.border;
+    final t = state.theme;
+    final Color borderColor = state.hasError
+        ? t.error
+        : state.isActive
+            ? t.focusedBorder
+            : state.isFilled
+                ? t.filledBorder
+                : t.border;
     final double borderW =
-        isActive ? theme.base.focusedBorderWidth : theme.base.borderWidth;
+        state.isActive ? t.base.focusedBorderWidth : t.base.borderWidth;
 
     BoxDecoration decoration;
-    switch (theme.base.shape) {
+    switch (t.base.shape) {
       case AutoOtpShape.box:
         decoration = BoxDecoration(
-          color: theme.fill,
-          borderRadius: BorderRadius.circular(theme.base.borderRadius),
+          color: t.fill,
+          borderRadius: BorderRadius.circular(t.base.borderRadius),
           border: Border.all(color: borderColor, width: borderW),
         );
       case AutoOtpShape.circle:
         decoration = BoxDecoration(
-          color: theme.fill,
+          color: t.fill,
           shape: BoxShape.circle,
           border: Border.all(color: borderColor, width: borderW),
         );
       case AutoOtpShape.underline:
         decoration = BoxDecoration(
-          color: theme.fill,
+          color: t.fill,
           border: Border(
             bottom: BorderSide(color: borderColor, width: borderW),
           ),
@@ -218,9 +304,10 @@ class _Cell extends StatelessWidget {
     }
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      width: width,
-      height: height,
+      duration: t.base.animationDuration,
+      curve: t.base.animationCurve,
+      width: t.base.cellWidth,
+      height: t.base.cellHeight,
       alignment: Alignment.center,
       decoration: decoration,
       child: child,
@@ -229,9 +316,15 @@ class _Cell extends StatelessWidget {
 }
 
 class _BlinkingCursor extends StatefulWidget {
-  const _BlinkingCursor({required this.color});
+  const _BlinkingCursor({
+    required this.color,
+    required this.width,
+    required this.height,
+  });
 
   final Color color;
+  final double width;
+  final double height;
 
   @override
   State<_BlinkingCursor> createState() => _BlinkingCursorState();
@@ -254,7 +347,11 @@ class _BlinkingCursorState extends State<_BlinkingCursor>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _c,
-      child: Container(width: 2, height: 24, color: widget.color),
+      child: Container(
+        width: widget.width,
+        height: widget.height,
+        color: widget.color,
+      ),
     );
   }
 }

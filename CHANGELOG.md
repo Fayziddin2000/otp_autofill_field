@@ -21,6 +21,11 @@ Rebuilt as a **self-contained plugin** — no `pin_code_fields` or
 * `OtpResendTimer` + `OtpResendController` — resend cooldown (default
   1 minute), theme-adaptive, fully customizable via `builder` /
   `resendBuilder`; auto-restarts after a successful resend.
+* Full field customization: `cellBuilder` (draw each cell yourself,
+  `OtpCellState`), `separatorBuilder` (between cells), cursor options
+  (`showCursor`/`cursorColor`/`cursorWidth`/`cursorHeight`), digit entry
+  animation (`cellAnimation`: none/scale/fade/slide + duration/curve), and
+  `haptic` feedback (none/light/medium/heavy/selection).
 
 Refill / re-verify correctness:
 

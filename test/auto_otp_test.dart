@@ -171,6 +171,39 @@ void main() {
     });
   });
 
+  testWidgets('cellBuilder + separatorBuilder are honoured', (tester) async {
+    final controller = AutoOtpController(code: '12');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AutoOtpField(
+            length: 4,
+            autoStart: false,
+            autoFocus: false,
+            controller: controller,
+            separatorBuilder: (_, i) => const Text('-'),
+            cellBuilder: (_, s) => SizedBox(
+              width: 30,
+              child: Text(
+                s.character.isEmpty ? '_' : s.character,
+                key: ValueKey('cell${s.index}'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // 4 custom cells: "1", "2", "_", "_"
+    expect(find.byKey(const ValueKey('cell0')), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('_'), findsNWidgets(2));
+    // 3 separators between 4 cells.
+    expect(find.text('-'), findsNWidgets(3));
+
+    controller.dispose();
+  });
+
   testWidgets('external controller is not disposed by the field',
       (tester) async {
     final controller = AutoOtpController();

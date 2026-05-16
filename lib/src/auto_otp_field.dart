@@ -35,6 +35,9 @@ class AutoOtpField extends StatefulWidget {
     this.obscuringCharacter = '●',
     this.mainAxisAlignment = MainAxisAlignment.center,
     this.enabled = true,
+    this.haptic = OtpHaptic.light,
+    this.cellBuilder,
+    this.separatorBuilder,
   });
 
   /// Number of cells / expected code length.
@@ -82,6 +85,15 @@ class AutoOtpField extends StatefulWidget {
   final String obscuringCharacter;
   final MainAxisAlignment mainAxisAlignment;
   final bool enabled;
+
+  /// Haptic feedback on digit entry. [OtpHaptic.none] disables it.
+  final OtpHaptic haptic;
+
+  /// Draw each cell yourself (full control). See [OtpCellBuilder].
+  final OtpCellBuilder? cellBuilder;
+
+  /// Widget between cells, e.g. a dash or extra gap. See [OtpSeparatorBuilder].
+  final OtpSeparatorBuilder? separatorBuilder;
 
   @override
   State<AutoOtpField> createState() => _AutoOtpFieldState();
@@ -222,6 +234,9 @@ class _AutoOtpFieldState extends State<AutoOtpField>
               enabled: widget.enabled,
               autoFocus: widget.autoFocus,
               mainAxisAlignment: widget.mainAxisAlignment,
+              haptic: widget.haptic,
+              cellBuilder: widget.cellBuilder,
+              separatorBuilder: widget.separatorBuilder,
               // Callbacks are intentionally NOT forwarded here: AutoOtpField
               // drives onChanged/onCompleted centrally from the controller
               // (see _onControllerChanged) so they fire exactly once
