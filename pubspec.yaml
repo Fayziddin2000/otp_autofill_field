@@ -31,6 +31,14 @@ dev_dependencies:
 flutter:
   plugin:
     platforms:
+      # Only Android needs native code (the SMS Retriever bridge); iOS has a
+      # no-op plugin (it uses the system one-time-code keyboard autofill).
+      # On web / macOS / Windows / Linux the widget is pure Flutter and works
+      # with no native code — SMS-retrieval calls are guarded and become
+      # no-ops off Android, so it degrades gracefully there. Those platforms
+      # are intentionally not listed: a plugin platform entry requires an
+      # implementation, and declaring web needs a `fileName`. The package is
+      # still fully usable on them as a normal widget.
       android:
         package: com.fayziddin.otp_autofill_field
         pluginClass: AutoOtpPlugin

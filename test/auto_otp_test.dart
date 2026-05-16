@@ -1,5 +1,6 @@
 import 'package:otp_autofill_field/otp_autofill_field.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -200,6 +201,45 @@ void main() {
     expect(find.text('_'), findsNWidgets(2));
     // 3 separators between 4 cells.
     expect(find.text('-'), findsNWidgets(3));
+
+    controller.dispose();
+  });
+
+  testWidgets('still works when the SMS Retriever native side fails',
+      (tester) async {
+    // Make every native call blow up the way a missing plugin / absent
+    // Google Play Services would.
+    const methods = MethodChannel('otp_autofill_field/methods');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      methods,
+      (_) async => throw PlatformException(code: 'unavailable'),
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(methods, null));
+
+    final controller = AutoOtpController();
+    String? completed;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AutoOtpField(
+            length: 4,
+            autoStart: true, // tries (and fails) to arm the retriever
+            autoFocus: false,
+            controller: controller,
+            onCompleted: (v) => completed = v,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Native failed, but the field is still a fully working OTP input.
+    expect(tester.takeException(), isNull);
+    controller.setCode('4321', maxLength: 4);
+    await tester.pump();
+    expect(completed, '4321');
 
     controller.dispose();
   });

@@ -48,14 +48,23 @@ class OtpRetriever {
   /// so Android delivers it. `null` off Android.
   Future<String?> getAppSignature() async {
     if (!isSupported) return null;
-    return _methods.invokeMethod<String>('getAppSignature');
+    try {
+      return await _methods.invokeMethod<String>('getAppSignature');
+    } catch (_) {
+      // Plugin missing / Play Services unavailable — degrade silently.
+      return null;
+    }
   }
 
   /// Shows the Android phone-number hint picker; returns the chosen number,
-  /// or `null` if dismissed/unsupported.
+  /// or `null` if dismissed/unsupported/unavailable.
   Future<String?> requestPhoneHint() async {
     if (!isSupported) return null;
-    return _methods.invokeMethod<String>('requestPhoneHint');
+    try {
+      return await _methods.invokeMethod<String>('requestPhoneHint');
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Arms the SMS Retriever.
@@ -79,37 +88,47 @@ class OtpRetriever {
       if (!_disposed) onTimeout?.call();
     }
 
-    _subscription = _events.receiveBroadcastStream().listen(
-      (event) {
-        final map = (event as Map?)?.cast<String, dynamic>() ?? const {};
-        switch (map['type']) {
-          case 'sms':
-            final body = (map['message'] as String?) ?? '';
-            final match = codeRegExp.firstMatch(body);
-            final code = match?.group(0);
-            if (code != null && code.isNotEmpty) {
-              // The Android SMS Retriever is one-shot: it auto-expires after
-              // delivering one message. Tear down so the listener state is
-              // accurate and a later [start] (e.g. on resend) can re-arm.
-              // ignore: discarded_futures
-              stop();
-              onCode(code);
-            }
-          case 'timeout':
-            fireTimeout();
-        }
-      },
-      onError: (_) {
-        // A platform error tearing the stream down is, for our purposes,
-        // equivalent to "no code arrived".
-        fireTimeout();
-      },
-    );
+    try {
+      _subscription = _events.receiveBroadcastStream().listen(
+        (event) {
+          final map = (event as Map?)?.cast<String, dynamic>() ?? const {};
+          switch (map['type']) {
+            case 'sms':
+              final body = (map['message'] as String?) ?? '';
+              final match = codeRegExp.firstMatch(body);
+              final code = match?.group(0);
+              if (code != null && code.isNotEmpty) {
+                // The Android SMS Retriever is one-shot: it auto-expires
+                // after one message. Tear down so the listener state is
+                // accurate and a later [start] (e.g. resend) can re-arm.
+                // ignore: discarded_futures
+                stop();
+                onCode(code);
+              }
+            case 'timeout':
+              fireTimeout();
+          }
+        },
+        onError: (_) {
+          // A platform error tearing the stream down is, for our purposes,
+          // equivalent to "no code arrived".
+          fireTimeout();
+        },
+      );
 
-    await _methods.invokeMethod('startListening');
+      await _methods.invokeMethod('startListening');
 
-    if (timeout != null) {
-      _timeoutTimer = Timer(timeout, fireTimeout);
+      if (timeout != null) {
+        _timeoutTimer = Timer(timeout, fireTimeout);
+      }
+    } catch (_) {
+      // SMS Retriever could not start (plugin missing, Google Play
+      // Services unavailable, OEM restriction, …). Degrade gracefully:
+      // the field stays fully usable for manual entry and OS keyboard
+      // autofill — only the automatic SMS read is lost. Silent on purpose:
+      // onTimeout means "waited, no SMS", not "feature unavailable".
+      // ignore: discarded_futures
+      stop();
     }
   }
 
