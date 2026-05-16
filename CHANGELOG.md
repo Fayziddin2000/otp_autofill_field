@@ -2,11 +2,16 @@
 
 ## 1.1.3
 
-* Fix: restore `ios/otp_autofill_field.podspec`. Flutter requires a podspec
-  for any plugin that declares an `ios:` entry — **even with
-  `pluginClass: none`** — otherwise consumer builds fail with
-  "No podspec found for `otp_autofill_field`". The podspec has no source
-  files (iOS is pure-Flutter autofill); `ios: pluginClass: none` is kept.
+* **Fix broken consumer builds.** `pluginClass: none` is not a valid Flutter
+  "no native code" marker — Flutter treats it as a class name and generates
+  `[none registerWithRegistrar:]`, failing iOS/desktop builds with
+  "No podspec found" / "Module not found".
+  * iOS now ships a real but empty `OtpAutofillFieldPlugin` (Swift no-op) +
+    its podspec. iOS autofill remains pure Flutter
+    (`AutofillHints.oneTimeCode`).
+  * macOS / Windows / Linux plugin entries removed (they needed no native
+    code and `none` only broke them). The pure-Flutter widget still works
+    on those platforms — they just aren't declared as plugin platforms.
 
 ## 1.1.2
 

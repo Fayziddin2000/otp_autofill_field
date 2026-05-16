@@ -36,20 +36,16 @@ flutter:
       android:
         package: com.fayziddin.otp_autofill_field
         pluginClass: AutoOtpPlugin
-      # iOS needs no native code: OTP autofill is pure Flutter
-      # (AutofillHints.oneTimeCode). No plugin class → no podspec/SwiftPM.
+      # iOS has a REAL but empty no-op plugin class. `pluginClass: none` is
+      # NOT a valid "no native code" marker — Flutter treats it as a class
+      # name and the consumer build breaks. iOS OTP autofill is pure Flutter
+      # (AutofillHints.oneTimeCode); the class does nothing.
       ios:
-        pluginClass: none
-      # Desktop needs no platform code — the field is pure Flutter and the
-      # SMS-retrieval calls are guarded (no-ops off Android).
-      macos:
-        pluginClass: none
-      windows:
-        pluginClass: none
-      linux:
-        pluginClass: none
-      # Web likewise needs no code; a registration stub is required because
-      # web plugin entries must declare a fileName.
+        pluginClass: OtpAutofillFieldPlugin
+      # Web stub (a real class + fileName is required for web entries).
       web:
         pluginClass: OtpAutofillFieldWeb
         fileName: src/otp_autofill_field_web.dart
+      # macOS / Windows / Linux are intentionally NOT declared: they need no
+      # native code, and `pluginClass: none` would break their builds. The
+      # pure-Flutter widget works there with no plugin declaration.
