@@ -1,5 +1,0 @@
-tags:
-  golden:
-    description: >-
-      Golden / screenshot tests. Excluded on CI because font and platform
-      rendering differs from the machine that generated the goldens.

@@ -26,5 +26,5 @@ jobs:
       - name: Analyze
         run: flutter analyze lib test
 
-      - name: Test (excluding golden/screenshot tests)
-        run: flutter test --exclude-tags golden
+      - name: Test
+        run: flutter test

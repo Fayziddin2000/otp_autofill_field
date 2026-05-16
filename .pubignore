@@ -1,23 +1,27 @@
-# Build artifacts and tooling — never ship these to pub.dev.
+# A .pubignore REPLACES .gitignore for `pub publish`, so every build/tool
+# artifact must be listed here explicitly.
+
+# Dart/Flutter tooling
 .dart_tool/
 .idea/
 *.iml
 .metadata
 pubspec.lock
 
-example/build/
-example/.dart_tool/
+# Build output — the big one: root build/ holds a ~43 MB test .dill cache.
+build/
+**/build/
+**/.dart_tool/
+coverage/
+
+# Example native/tooling artifacts
 example/.gradle/
 example/android/.gradle/
-example/android/build/
-example/android/app/build/
 example/android/.kotlin/
 example/android/local.properties
 example/ios/Pods/
 example/ios/.symlinks/
 example/ios/Flutter/Flutter.framework/
 example/ios/Flutter/Flutter.podspec
-example/ios/build/
-example/build/
 example/.flutter-plugins
 example/.flutter-plugins-dependencies
