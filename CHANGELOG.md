@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3
+
+* Fix: restore `ios/otp_autofill_field.podspec`. Flutter requires a podspec
+  for any plugin that declares an `ios:` entry — **even with
+  `pluginClass: none`** — otherwise consumer builds fail with
+  "No podspec found for `otp_autofill_field`". The podspec has no source
+  files (iOS is pure-Flutter autofill); `ios: pluginClass: none` is kept.
+
 ## 1.1.2
 
 * iOS no longer ships a (no-op) native plugin — `ios: pluginClass: none`.
