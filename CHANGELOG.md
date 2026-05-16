@@ -18,6 +18,9 @@ Rebuilt as a **self-contained plugin** — no `pin_code_fields` or
 * `AutoOtpTheme` / `AutoOtpShape` — null-safe styling resolved from
   `ThemeData`.
 * `AutoOtp.getAppSignature()` / `requestPhoneHint()` static helpers.
+* `OtpResendTimer` + `OtpResendController` — resend cooldown (default
+  1 minute), theme-adaptive, fully customizable via `builder` /
+  `resendBuilder`; auto-restarts after a successful resend.
 
 Refill / re-verify correctness:
 

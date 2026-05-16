@@ -105,6 +105,74 @@ void main() {
     controller.dispose();
   });
 
+  group('OtpResendTimer', () {
+    test('controller initial state and stop()', () {
+      final c = OtpResendController(duration: const Duration(seconds: 2));
+      expect(c.remaining, const Duration(seconds: 2));
+      expect(c.isRunning, isFalse);
+      expect(c.canResend, isFalse); // not started yet
+      c.start();
+      expect(c.isRunning, isTrue);
+      c.stop();
+      expect(c.isRunning, isFalse);
+      expect(c.canResend, isTrue);
+      c.dispose();
+    });
+
+    testWidgets('shows countdown then a working resend action',
+        (tester) async {
+      var resends = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OtpResendTimer(
+              duration: const Duration(seconds: 3),
+              onResend: () => resends++,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('Resend code in'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Resend code'), findsNothing);
+
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+
+      final button = find.widgetWithText(TextButton, 'Resend code');
+      expect(button, findsOneWidget);
+
+      await tester.tap(button);
+      await tester.pump();
+      expect(resends, 1);
+      // Cooldown restarted after resend.
+      expect(find.textContaining('Resend code in'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('custom builders are used', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OtpResendTimer(
+              duration: const Duration(seconds: 2),
+              onResend: () {},
+              builder: (_, r) => Text('wait ${r.inSeconds}'),
+              resendBuilder: (_, resend) =>
+                  ElevatedButton(onPressed: resend, child: const Text('AGAIN')),
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('wait '), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(find.text('AGAIN'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+  });
+
   testWidgets('external controller is not disposed by the field',
       (tester) async {
     final controller = AutoOtpController();

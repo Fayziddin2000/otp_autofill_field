@@ -21,5 +21,6 @@ export 'src/auto_otp.dart';
 export 'src/auto_otp_controller.dart';
 export 'src/auto_otp_field.dart';
 export 'src/auto_otp_theme.dart';
+export 'src/otp_resend_timer.dart';
 export 'src/otp_retriever.dart';
 export 'src/pin_field.dart';

@@ -54,6 +54,32 @@ AutoOtpField(
 // You created `controller`, so you dispose it. The field never will.
 ```
 
+## Resend cooldown
+
+A theme-adaptive, fully customizable 1-minute (default) resend countdown:
+
+```dart
+OtpResendTimer(
+  // duration: Duration(minutes: 1),   // default
+  onResend: () async => await api.requestOtp(phone), // timer auto-restarts
+);
+```
+
+Custom UI via builders (defaults to a Material text + button):
+
+```dart
+OtpResendTimer(
+  onResend: requestOtp,
+  builder: (context, remaining) =>
+      Text('Resend available in ${remaining.inSeconds}s'),
+  resendBuilder: (context, resend) =>
+      OutlinedButton(onPressed: resend, child: const Text('Send again')),
+);
+```
+
+Drive it from elsewhere with an `OtpResendController`
+(`start` / `restart` / `stop`, `remaining`, `canResend`).
+
 ## Android setup
 
 The SMS Retriever API needs **no permissions**. The SMS just has to end with
@@ -97,6 +123,8 @@ SMS, so this keyboard suggestion is the supported "automatic" path on iOS.
   `triggerError()`, `clearError()`, `requestFocus()`, `hasError`.
 - `AutoOtpTheme` / `AutoOtpShape` — `box` / `underline` / `circle`, sizes,
   colors; any unset color resolves from the ambient `ThemeData`.
+- `OtpResendTimer` / `OtpResendController` — resend cooldown (default 1 min),
+  theme-adaptive, customizable via `builder` / `resendBuilder`.
 - `OtpPinField` — the standalone PIN cells, if you want them without SMS.
 - `OtpRetriever` — the standalone leak-free SMS Retriever bridge.
 - `AutoOtp.getAppSignature()`, `AutoOtp.requestPhoneHint()`,

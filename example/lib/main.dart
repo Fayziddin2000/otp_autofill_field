@@ -69,7 +69,15 @@ class _OtpPageState extends State<OtpPage> {
                 onTimeout: () =>
                     setState(() => _status = '⌛ SMS wait timed out'),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              // 1-minute resend cooldown (default duration).
+              OtpResendTimer(
+                onResend: () async {
+                  debugPrint('Resending OTP…');
+                  setState(() => _status = '🔄 New code requested');
+                },
+              ),
+              const SizedBox(height: 12),
               Text(_status),
               const SizedBox(height: 24),
               FilledButton(
