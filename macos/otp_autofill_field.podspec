@@ -17,7 +17,9 @@ macOS has no native implementation; the native class is an empty no-op.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Fayziddin2000' => 'fayzboriyev@gmail.com' }
   s.source           = { :path => '.' }
-  s.source_files     = 'Classes/**/*'
+  # Sources live under the Swift Package layout so CocoaPods and SwiftPM share
+  # the same files (SwiftPM manifest: macos/otp_autofill_field/Package.swift).
+  s.source_files     = 'otp_autofill_field/Sources/otp_autofill_field/**/*'
   s.dependency 'FlutterMacOS'
   s.platform         = :osx, '10.11'
   s.swift_version    = '5.0'

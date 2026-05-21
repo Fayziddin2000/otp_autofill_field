@@ -14,6 +14,11 @@ build/
 **/.dart_tool/
 coverage/
 
+# Swift Package Manager artifacts (created by SourceKit/xcodebuild locally)
+**/.build/
+**/.swiftpm/
+**/Package.resolved
+
 # Example native/tooling artifacts
 example/.gradle/
 example/android/.gradle/

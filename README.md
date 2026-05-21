@@ -1,21 +1,23 @@
 # otp_autofill_field
 
-A **self-contained** OTP input for Flutter. It does *not* depend on
-`pin_code_fields` or `sms_autofill` — both are reimplemented here, fixing
-their long-standing bugs:
+A **self-contained** OTP input for Flutter: a customizable PIN field with
+Android SMS auto-read and iOS/web keyboard autofill, all in one widget.
 
 <p align="center">
   <img src="screenshots/otp_field.png" alt="otp_autofill_field demo" width="280">
 </p>
 
-
-| Old packages | `otp_autofill_field` |
-|---|---|
-| `pin_code_fields`: one `TextField` per cell → broken paste, soft-keyboard backspace skipping cells, autofill filling only cell 1 | **One hidden input behind the cells** → paste, backspace and OTP autofill all correct |
-| `sms_autofill`: native receiver + Dart stream leak; double `listenForCode()` registers two receivers; ~5 min timeout is silent | Own SMS Retriever bridge: `stop()`/`dispose()` cancel the stream **and** unregister the receiver; `start()` is idempotent; `listenTimeout` + `onTimeout` |
-| Controller auto-disposed by the widget → "used after disposed" | Field never disposes a caller-supplied controller |
-| SMS + last keystroke both fire `onCompleted` | De-duplicated: fires exactly once |
-| iOS often wired so the retriever is armed pointlessly | iOS uses native `oneTimeCode` keyboard autofill (the only path Apple allows) |
+- **One hidden input behind the cells** — paste, backspace and OTP autofill
+  all behave correctly.
+- **Own SMS Retriever bridge** — `start()` is idempotent; `stop()`/`dispose()`
+  cancel the stream *and* unregister the native receiver; `listenTimeout` +
+  `onTimeout`.
+- **Caller owns the controller** — the field never disposes a controller you
+  supplied.
+- **`onCompleted` fires exactly once** — de-duplicated across typing, paste,
+  SMS and OS autofill.
+- **iOS uses native `oneTimeCode`** keyboard autofill — the only path Apple
+  allows.
 
 ## Platform support
 
@@ -37,6 +39,10 @@ paste, `onCompleted`, the resend timer, and error/shake.
 > All 6 platforms are declared and build correctly. Only Android has real
 > native code (SMS Retriever); every other platform ships an empty no-op
 > plugin (`pluginClass: none` is invalid in Flutter and breaks builds).
+>
+> iOS and macOS support **both Swift Package Manager** (the default from
+> Flutter 3.44) **and CocoaPods** — a `Package.swift` ships next to the
+> podspec, and CocoaPods apps simply ignore it.
 
 ## Screenshots
 

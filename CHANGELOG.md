@@ -12,6 +12,10 @@
   * iOS / macOS — empty Swift `OtpAutofillFieldPlugin` + podspec.
   * Windows / Linux — empty C/C++ registrant + CMake.
   * Web — `OtpAutofillFieldWeb` registration stub.
+* **Swift Package Manager support** for iOS and macOS — ships a `Package.swift`
+  alongside the CocoaPods podspec, so the plugin integrates via SwiftPM (the
+  default in Flutter 3.44+) *and* CocoaPods. CocoaPods apps ignore the manifest,
+  so both paths coexist; the minimum Flutter version is unchanged.
 * Only Android has real native code (SMS Retriever). OTP autofill elsewhere
   is pure Flutter (`AutofillHints.oneTimeCode`); behavior unchanged.
 
@@ -48,16 +52,16 @@
 
 ## 1.0.0
 
-Rebuilt as a **self-contained plugin** — no `pin_code_fields` or
-`sms_autofill` dependency. Both are reimplemented.
+Initial release — a **self-contained** OTP plugin (no third-party PIN or SMS
+dependencies).
 
 * `AutoOtpField` — OTP field combining own PIN cells + own Android SMS
   Retriever bridge + iOS `oneTimeCode` keyboard autofill.
-* `OtpPinField` — single-hidden-input PIN widget. Fixes the per-cell paste /
-  soft-backspace / partial-autofill bugs of `pin_code_fields`.
+* `OtpPinField` — single-hidden-input PIN widget: correct per-cell paste,
+  soft-keyboard backspace and full-code autofill.
 * `OtpRetriever` — own Android SMS Retriever bridge (native Kotlin plugin):
-  leak-free, idempotent, timeout-aware. Fixes the `sms_autofill` receiver /
-  stream leak and duplicate-receiver bug.
+  leak-free, idempotent and timeout-aware (receiver always unregistered, no
+  duplicate receivers).
 * `AutoOtpController` — `code`, `setCode` (length-clamped), `clearCode`,
   `triggerError`, `clearError`, `requestFocus`, `hasError`. Fully owned —
   no surprise auto-dispose, no double-dispose.

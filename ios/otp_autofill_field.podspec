@@ -18,7 +18,9 @@ is an empty no-op. The SMS Retriever is Android-only.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Fayziddin2000' => 'fayzboriyev@gmail.com' }
   s.source           = { :path => '.' }
-  s.source_files     = 'Classes/**/*'
+  # Sources live under the Swift Package layout so CocoaPods and SwiftPM share
+  # the same files (SwiftPM manifest: ios/otp_autofill_field/Package.swift).
+  s.source_files     = 'otp_autofill_field/Sources/otp_autofill_field/**/*'
   s.dependency 'Flutter'
   s.platform         = :ios, '12.0'
   s.swift_version    = '5.0'
