@@ -20,11 +20,9 @@ import 'package:flutter/services.dart';
 /// returns immediately; iOS OTP autofill is handled by the field's
 /// `oneTimeCode` autofill hint, not by this retriever.
 class OtpRetriever {
-  OtpRetriever({
-    MethodChannel? methodChannel,
-    EventChannel? eventChannel,
-  })  : _methods = methodChannel ?? const MethodChannel(_methodChannelName),
-        _events = eventChannel ?? const EventChannel(_eventChannelName);
+  OtpRetriever({MethodChannel? methodChannel, EventChannel? eventChannel})
+    : _methods = methodChannel ?? const MethodChannel(_methodChannelName),
+      _events = eventChannel ?? const EventChannel(_eventChannelName);
 
   static const _methodChannelName = 'otp_autofill_field/methods';
   static const _eventChannelName = 'otp_autofill_field/events';

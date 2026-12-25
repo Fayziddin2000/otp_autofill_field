@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cell shape for [AutoOtpField] (ignored when a custom `cellBuilder` is set).
 enum AutoOtpShape {
@@ -112,7 +112,8 @@ class AutoOtpTheme {
       filledBorder: filledBorderColor ?? scheme.primary,
       error: errorColor ?? scheme.error,
       cursor: cursorColor ?? focused,
-      textStyle: textStyle ??
+      textStyle:
+          textStyle ??
           theme.textTheme.titleLarge?.copyWith(
             color: scheme.onSurface,
             fontWeight: FontWeight.w600,
@@ -178,8 +179,8 @@ class OtpCellState {
 }
 
 /// Builds one cell. Return any widget — you fully control its look.
-typedef OtpCellBuilder = Widget Function(
-    BuildContext context, OtpCellState state);
+typedef OtpCellBuilder =
+    Widget Function(BuildContext context, OtpCellState state);
 
 /// Builds the separator shown *before* cell [index] (1.. length-1).
 typedef OtpSeparatorBuilder = Widget Function(BuildContext context, int index);

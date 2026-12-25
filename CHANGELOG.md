@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0
+
+* **Breaking:** the minimum supported SDK is now Flutter 3.44 / Dart 3.12.
+  On an older Flutter, stay on 1.2.0.
+* **Breaking:** migrated from the deprecated `package:flutter/material.dart` to
+  `package:material_ui`. `AutoOtpTheme.resolve` now takes the `ThemeData` from
+  `material_ui`.
+* Apps that still use `package:flutter/material.dart` keep working without
+  migrating. There, default colors are derived from the app's primary and text
+  colors, so secondary shades (borders, error) may differ slightly.
+* Android: migrated to built-in Kotlin (AGP 9 ready); `compileSdk` is now 36.
+
 ## 1.2.0
 
 * **Fix broken consumer builds + full platform support.**

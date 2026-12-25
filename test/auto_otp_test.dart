@@ -1,5 +1,5 @@
 import 'package:otp_autofill_field/otp_autofill_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,8 +76,9 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('OS keyboard autofill (direct textController write) completes',
-      (tester) async {
+  testWidgets('OS keyboard autofill (direct textController write) completes', (
+    tester,
+  ) async {
     final controller = AutoOtpController();
     String? completed;
 
@@ -205,8 +206,9 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('still works when the SMS Retriever native side fails',
-      (tester) async {
+  testWidgets('still works when the SMS Retriever native side fails', (
+    tester,
+  ) async {
     // Make every native call blow up the way a missing plugin / absent
     // Google Play Services would.
     const methods = MethodChannel('otp_autofill_field/methods');
@@ -214,8 +216,12 @@ void main() {
       methods,
       (_) async => throw PlatformException(code: 'unavailable'),
     );
-    addTearDown(() => tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(methods, null));
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        methods,
+        null,
+      ),
+    );
 
     final controller = AutoOtpController();
     String? completed;
@@ -265,8 +271,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('external controller is not disposed by the field',
-      (tester) async {
+  testWidgets('external controller is not disposed by the field', (
+    tester,
+  ) async {
     final controller = AutoOtpController();
     await tester.pumpWidget(
       MaterialApp(

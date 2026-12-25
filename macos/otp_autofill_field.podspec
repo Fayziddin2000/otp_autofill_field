@@ -8,7 +8,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'otp_autofill_field'
-  s.version          = '1.2.0'
+  s.version          = '2.0.0'
   s.summary          = 'Self-contained OTP input (no-op native macOS plugin).'
   s.description      = <<-DESC
 macOS has no native implementation; the native class is an empty no-op.
