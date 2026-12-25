@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'host_theme.dart';
 
 /// Drives an OTP resend cooldown.
 ///
@@ -9,7 +11,7 @@ import 'package:flutter/material.dart';
 /// Call [restart] after a successful resend to begin a new cooldown.
 class OtpResendController extends ChangeNotifier {
   OtpResendController({this.duration = const Duration(minutes: 1)})
-      : _remaining = duration;
+    : _remaining = duration;
 
   /// Full cooldown length. Defaults to one minute.
   final Duration duration;
@@ -124,7 +126,7 @@ class OtpResendTimer extends StatefulWidget {
 
   /// Full custom UI when resend is available; call `resend` to trigger.
   final Widget Function(BuildContext context, VoidCallback resend)?
-      resendBuilder;
+  resendBuilder;
 
   @override
   State<OtpResendTimer> createState() => _OtpResendTimerState();
@@ -178,38 +180,43 @@ class _OtpResendTimerState extends State<OtpResendTimer> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = hostThemeOf(context);
     final baseStyle = widget.style ?? theme.textTheme.bodyMedium;
 
     if (_controller.canResend) {
       if (widget.resendBuilder != null) {
         return widget.resendBuilder!(context, _resend);
       }
-      return TextButton(
-        onPressed: _busy ? null : _resend,
-        child: _busy
-            ? SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: theme.colorScheme.primary,
-                ),
-              )
-            : Text(widget.label),
+      // Theme + MaterialHost: the app may use the legacy Material library.
+      return Theme(
+        data: theme,
+        child: MaterialHost(
+          child: TextButton(
+            onPressed: _busy ? null : _resend,
+            child: _busy
+                ? SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: theme.colorScheme.primary,
+                    ),
+                  )
+                : Text(widget.label),
+          ),
+        ),
       );
     }
 
     final remaining = _controller.remaining;
     if (widget.builder != null) return widget.builder!(context, remaining);
 
-    final text = widget.pendingLabelBuilder?.call(remaining) ??
+    final text =
+        widget.pendingLabelBuilder?.call(remaining) ??
         '${widget.label} in ${_format(remaining)}';
     return Text(
       text,
-      style: baseStyle?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
+      style: baseStyle?.copyWith(color: theme.colorScheme.onSurfaceVariant),
     );
   }
 }

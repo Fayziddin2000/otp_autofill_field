@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'auto_otp_theme.dart';
+import 'host_theme.dart';
 
 /// A dependency-free PIN/OTP cell widget.
 ///
@@ -164,7 +165,8 @@ class _OtpPinFieldState extends State<OtpPinField> {
       }
 
       final filled = i < text.length;
-      final isActive = focused &&
+      final isActive =
+          focused &&
           widget.enabled &&
           i == text.length.clamp(0, widget.length - 1);
       final char = filled
@@ -197,12 +199,12 @@ class _OtpPinFieldState extends State<OtpPinField> {
                   ),
                 )
               : (isActive && t.base.showCursor
-                  ? _BlinkingCursor(
-                      color: t.cursor,
-                      width: t.base.cursorWidth,
-                      height: t.base.cursorHeight,
-                    )
-                  : null),
+                    ? _BlinkingCursor(
+                        color: t.cursor,
+                        width: t.base.cursorWidth,
+                        height: t.base.cursorHeight,
+                      )
+                    : null),
         );
         cell = Padding(
           padding: EdgeInsets.symmetric(horizontal: t.base.spacing / 2),
@@ -238,24 +240,27 @@ class _OtpPinFieldState extends State<OtpPinField> {
             Positioned.fill(
               child: Opacity(
                 opacity: 0,
-                child: TextField(
-                  controller: widget.controller,
-                  focusNode: widget.focusNode,
-                  enabled: widget.enabled,
-                  autofocus: widget.autoFocus,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  enableInteractiveSelection: false,
-                  showCursor: false,
-                  autofillHints: const [AutofillHints.oneTimeCode],
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(widget.length),
-                  ],
-                  style: const TextStyle(color: Colors.transparent),
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
+                // MaterialHost: the app may use the legacy Material library.
+                child: MaterialHost(
+                  child: TextField(
+                    controller: widget.controller,
+                    focusNode: widget.focusNode,
+                    enabled: widget.enabled,
+                    autofocus: widget.autoFocus,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    enableInteractiveSelection: false,
+                    showCursor: false,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(widget.length),
+                    ],
+                    style: const TextStyle(color: Colors.transparent),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.zero,
+                    ),
                   ),
                 ),
               ),
@@ -279,12 +284,13 @@ class _Cell extends StatelessWidget {
     final Color borderColor = state.hasError
         ? t.error
         : state.isActive
-            ? t.focusedBorder
-            : state.isFilled
-                ? t.filledBorder
-                : t.border;
-    final double borderW =
-        state.isActive ? t.base.focusedBorderWidth : t.base.borderWidth;
+        ? t.focusedBorder
+        : state.isFilled
+        ? t.filledBorder
+        : t.border;
+    final double borderW = state.isActive
+        ? t.base.focusedBorderWidth
+        : t.base.borderWidth;
 
     BoxDecoration decoration;
     switch (t.base.shape) {

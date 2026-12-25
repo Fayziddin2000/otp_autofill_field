@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'auto_otp_controller.dart';
 import 'auto_otp_theme.dart';
+import 'host_theme.dart';
 import 'otp_retriever.dart';
 import 'pin_field.dart';
 
@@ -212,7 +213,7 @@ class _AutoOtpFieldState extends State<AutoOtpField>
 
   @override
   Widget build(BuildContext context) {
-    final resolved = widget.theme.resolve(Theme.of(context));
+    final resolved = widget.theme.resolve(hostThemeOf(context));
     return AutofillGroup(
       child: AnimatedBuilder(
         animation: Listenable.merge([_shake, _controller]),

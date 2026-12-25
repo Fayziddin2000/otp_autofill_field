@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:otp_autofill_field/otp_autofill_field.dart';
 
 void main() => runApp(const ExampleApp());
@@ -75,8 +75,10 @@ class _OtpPageState extends State<OtpPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Enter the 6-digit code',
-                  style: TextStyle(fontSize: 18)),
+              const Text(
+                'Enter the 6-digit code',
+                style: TextStyle(fontSize: 18),
+              ),
               const SizedBox(height: 24),
 
               // 3) The field. Auto-fills from Android SMS / iOS keyboard.

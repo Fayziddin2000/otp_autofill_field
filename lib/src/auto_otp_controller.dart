@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// widget; otherwise let [AutoOtpField] manage its own.
 class AutoOtpController extends ChangeNotifier {
   AutoOtpController({String? code})
-      : textController = TextEditingController(text: code ?? '') {
+    : textController = TextEditingController(text: code ?? '') {
     textController.addListener(_onTextChanged);
   }
 

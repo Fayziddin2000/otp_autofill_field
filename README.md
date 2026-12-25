@@ -66,8 +66,16 @@ paste, `onCompleted`, the resend timer, and error/shake.
 
 ```yaml
 dependencies:
-  otp_autofill_field: ^1.0.0
+  otp_autofill_field: ^2.0.0
 ```
+
+Requires Flutter 3.44+ / Dart 3.12+. On an older Flutter, stay on `^1.2.0`.
+
+2.x is built on [`material_ui`](https://pub.dev/packages/material_ui), which
+replaces the deprecated `package:flutter/material.dart`. Your app doesn't have
+to migrate first: under a legacy `MaterialApp` the field keeps working and
+derives its colors from the app's primary and text colors. Set the colors in
+`AutoOtpTheme` if you want exact control.
 
 ## Usage
 
