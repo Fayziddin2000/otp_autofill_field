@@ -10,6 +10,8 @@
 * Apps that still use `package:flutter/material.dart` keep working without
   migrating. There, default colors are derived from the app's primary and text
   colors, so secondary shades (borders, error) may differ slightly.
+* Fix: Windows apps failed to build because the declared plugin class did not
+  match the shipped header.
 * Android: migrated to built-in Kotlin (AGP 9 ready); `compileSdk` is now 36.
 
 ## 1.2.0

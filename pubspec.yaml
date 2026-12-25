@@ -46,7 +46,7 @@ flutter:
       macos:
         pluginClass: OtpAutofillFieldPlugin
       windows:
-        pluginClass: OtpAutofillFieldPlugin
+        pluginClass: OtpAutofillFieldPluginCApi
       linux:
         pluginClass: OtpAutofillFieldPlugin
       web:
